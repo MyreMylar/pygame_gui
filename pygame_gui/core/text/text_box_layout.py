@@ -201,12 +201,8 @@ class TextBoxLayout:
                     and text_layout_rect.width > self.layout_rect.width
                 ):
                     warnings.warn(
-                        "Image at path: "
-                        + text_layout_rect.image_path
-                        + " too wide for text layout. Layout width = "
-                        + str(self.layout_rect.width)
-                        + ", Image width = "
-                        + str(text_layout_rect.width)
+                        f"Image at path: {text_layout_rect.image_path} too wide for text layout. "
+                        f"Layout width = {self.layout_rect.width}, Image width = {text_layout_rect.width}"
                     )
                 else:
                     current_row = self._handle_float_rect(

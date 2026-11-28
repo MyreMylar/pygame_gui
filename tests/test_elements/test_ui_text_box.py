@@ -47,6 +47,18 @@ class TestUITextBox:
         assert isinstance(text_chunk, TextLineChunkFTFont)
         assert text_chunk.text == "Hello World"
 
+    def test_oversized_floating_image(
+        self, default_ui_manager: UIManager, _display_surface_return_none
+    ):
+        with pytest.warns(UserWarning, match="space_1[.]jpg too wide for text layout"):
+            text_box = UITextBox(
+                html_text='<img src="tests/data/images/space_1.jpg" float="right">After',
+                relative_rect=pygame.Rect(0, 0, 200, 100),
+                manager=default_ui_manager,
+            )
+
+        assert text_box.text_box_layout.plain_text == "After"
+
     def test_set_text(
         self,
         _init_pygame: None,
