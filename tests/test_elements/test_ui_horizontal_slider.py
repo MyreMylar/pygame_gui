@@ -26,6 +26,55 @@ class TestUIHorizontalSlider:
         )
         assert slider.image is not None
 
+    @pytest.mark.parametrize(
+        "anchors", [{"center": "center"}, {"centerx": "centerx", "centery": "centery"}]
+    )
+    def test_centered_slider_buttons_follow_themed_track(
+        self, _init_pygame, _display_surface_return_none, anchors
+    ):
+        manager = UIManager(
+            (800, 600),
+            {
+                "horizontal_slider": {
+                    "misc": {
+                        "border_width": {"left": 2, "right": 5, "top": 3, "bottom": 4},
+                        "shadow_width": "1",
+                    }
+                }
+            },
+        )
+        slider = UIHorizontalSlider(
+            relative_rect=pygame.Rect(0, 0, 201, 30),
+            start_value=50,
+            value_range=(0, 100),
+            manager=manager,
+            anchors=anchors,
+        )
+        assert slider.border_width == {"left": 2, "right": 5, "top": 3, "bottom": 4}
+
+        def assert_track_alignment():
+            expected = pygame.Rect(
+                slider.rect.left + 3,
+                slider.rect.top + 4,
+                slider.rect.width - 9,
+                slider.rect.height - 9,
+            )
+            assert slider.button_container.rect == expected
+            assert slider.sliding_button.rect.top == expected.top
+            assert slider.sliding_button.rect.bottom == expected.bottom
+
+        assert_track_alignment()
+        slider.set_position((180, 230))
+        assert_track_alignment()
+        slider.set_relative_position((50, 60))
+        assert_track_alignment()
+        slider.set_dimensions((220, 41))
+        assert_track_alignment()
+        manager.set_window_resolution((801, 701))
+        assert_track_alignment()
+        slider.rebuild()
+        assert_track_alignment()
+
     def test_rebuild(
         self,
         _init_pygame,
