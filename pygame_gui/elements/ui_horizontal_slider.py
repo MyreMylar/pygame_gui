@@ -204,7 +204,9 @@ class UIHorizontalSlider(UIElement):
 
         if self.button_container is None:
             self.button_container = UIContainer(
-                self.background_rect,
+                pygame.Rect(
+                    self._button_container_position(), self.background_rect.size
+                ),
                 manager=self.ui_manager,
                 container=self.ui_container,
                 anchors=self.anchors,
@@ -213,7 +215,9 @@ class UIHorizontalSlider(UIElement):
             )
         else:
             self.button_container.set_dimensions(self.background_rect.size)
-            self.button_container.set_relative_position(self.background_rect.topleft)
+            self.button_container.set_relative_position(
+                self._button_container_position()
+            )
 
         # Things below here depend on theme data so need to be updated on a rebuild
         if self.enable_arrow_buttons:
@@ -570,6 +574,22 @@ class UIHorizontalSlider(UIElement):
         if has_any_changed:
             self.rebuild()
 
+    def _button_container_position(self) -> tuple[int, int]:
+        """Return the track's position in the button container's anchor coordinates."""
+        x, y = self.background_rect.topleft
+        centered = self.anchors.get("center") == "center"
+        # A centered anchor subtracts half the element's width or height,
+        # so the inset container and slider use different anchor offsets.
+        if (centered or self.anchors.get("centerx") == "centerx") and not (
+            "left" in self.anchors or "right" in self.anchors
+        ):
+            x += self.background_rect.width // 2 - self.relative_rect.width // 2
+        if (centered or self.anchors.get("centery") == "centery") and not (
+            "top" in self.anchors or "bottom" in self.anchors
+        ):
+            y += self.background_rect.height // 2 - self.relative_rect.height // 2
+        return x, y
+
     def set_position(self, position: Coordinate):
         """
         Sets the absolute screen position of this slider, updating all subordinate button elements
@@ -588,7 +608,9 @@ class UIHorizontalSlider(UIElement):
         )
 
         if self.button_container is not None:
-            self.button_container.set_relative_position(self.background_rect.topleft)
+            self.button_container.set_relative_position(
+                self._button_container_position()
+            )
 
     def set_relative_position(self, position: Coordinate):
         """
@@ -608,7 +630,9 @@ class UIHorizontalSlider(UIElement):
         )
 
         if self.button_container is not None:
-            self.button_container.set_relative_position(self.background_rect.topleft)
+            self.button_container.set_relative_position(
+                self._button_container_position()
+            )
 
     def set_dimensions(self, dimensions: Coordinate, clamp_to_container: bool = False):
         """
@@ -640,6 +664,9 @@ class UIHorizontalSlider(UIElement):
 
         if self.button_container is not None:
             self.button_container.set_dimensions(self.background_rect.size)
+            self.button_container.set_relative_position(
+                self._button_container_position()
+            )
 
         # sort out sliding button parameters
         self.scrollable_width = (
