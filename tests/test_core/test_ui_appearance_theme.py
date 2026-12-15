@@ -208,6 +208,27 @@ class TestUIAppearanceTheme:
                 object_ids=["whut", "the", "heck"],
             )
 
+    def test_combined_id_cache_key(self, _init_pygame, _display_surface_return_none):
+        theme = UIAppearanceTheme(BlockingThreadedResourceLoader(), locale="en")
+        base_ids = [None, None]
+        element_ids = ["panel", "button"]
+        class_ids = [None, "@action"]
+        object_ids = ["#sidebar", "#save"]
+        ids = theme.build_all_combined_ids(base_ids, element_ids, class_ids, object_ids)
+
+        # Each hierarchy should appear just once in the cache key.
+        key = next(iter(theme.unique_theming_ids))
+        for hierarchy in (base_ids, element_ids, class_ids, object_ids):
+            assert key.count(repr(hierarchy)) == 1
+
+        object_ids[1] = "#cancel"
+        assert theme.build_all_combined_ids(
+            base_ids, element_ids, class_ids, object_ids
+        ) != ids
+        assert theme.build_all_combined_ids(
+            base_ids, element_ids, class_ids, ["#sidebar", "#save"]
+        ) is ids
+
     def test_load_theme_bad_path(self, _init_pygame, _display_surface_return_none):
         theme = UIAppearanceTheme(BlockingThreadedResourceLoader(), locale="en")
         with pytest.warns(UserWarning, match="Failed to open theme file at path"):
