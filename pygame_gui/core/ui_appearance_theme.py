@@ -1622,9 +1622,7 @@ class UIAppearanceTheme(IUIAppearanceThemeInterface):
 
         :return: A list of IDs that reference this element in order of decreasing specificity.
         """
-        combined_id = str(element_base_ids).join(
-            str(element_ids).join(str(class_ids)).join(str(object_ids))
-        )
+        combined_id = repr((element_base_ids, element_ids, class_ids, object_ids))
         if combined_id in self.unique_theming_ids:
             return self.unique_theming_ids[combined_id]
 
