@@ -869,6 +869,44 @@ class TestUIElement:
                 layer_thickness=1,
             )
 
+    @pytest.mark.parametrize(
+        "anchors", [{"top": "top"}, {"top": "top", "bottom": "bottom"}]
+    )
+    def test_set_anchors_repositions_element_and_dependents(
+        self, _init_pygame, _display_surface_return_none, default_ui_manager, anchors
+    ):
+        target = UIElement(
+            relative_rect=pygame.Rect(0, 0, 40, 20),
+            manager=default_ui_manager,
+            container=None,
+            starting_height=0,
+            layer_thickness=1,
+        )
+        element = UIElement(
+            relative_rect=pygame.Rect(0, 5, 40, 20),
+            manager=default_ui_manager,
+            container=None,
+            starting_height=0,
+            layer_thickness=1,
+            anchors=anchors,
+        )
+        dependent = UIElement(
+            relative_rect=pygame.Rect(0, 0, 40, 20),
+            manager=default_ui_manager,
+            container=None,
+            starting_height=0,
+            layer_thickness=1,
+            anchors={"top": "top", "top_target": element},
+        )
+
+        element.set_anchors({**anchors, "top_target": target})
+        assert element.rect == pygame.Rect(0, target.rect.bottom + 5, 40, 20)
+        assert dependent.rect.top == element.rect.bottom
+
+        element.set_anchors(None)
+        assert element.rect == pygame.Rect(0, 5, 40, 20)
+        assert dependent.rect.top == element.rect.bottom
+
     def test_anchor_targets(
         self, _init_pygame, _display_surface_return_none, default_ui_manager
     ):

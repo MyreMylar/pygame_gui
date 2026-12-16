@@ -550,6 +550,11 @@ class UIElement(GUISprite, IUIElementInterface):
             self.anchors = {"left": "left", "top": "top"}
 
         if self.anchors != old_anchors and self.ui_container is not None:
+            # During construction the first layout runs after clipping is set up.
+            if old_anchors:
+                self.relative_right_margin = None
+                self.relative_bottom_margin = None
+                self.update_containing_rect_position()
             self.ui_container.get_container().on_contained_elements_changed(self)
 
     def _set_three_anchors(
