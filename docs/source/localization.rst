@@ -110,6 +110,43 @@ followed by the keys for each string separated with a full stop. Like so:
 To see a more complete example of the current localization setup see the translation_test script in the
 `examples project <https://github.com/MyreMylar/pygame_gui_examples>`_ on GitHub.
 
+Inserting values into translations
+----------------------------------
+
+To display a version number in a ``UILabel``, put ``%{version_number}`` in the translation.
+The ``%`` is required. Without it, the label displays ``{version_number}`` literally.
+
+.. code-block:: json
+   :caption: data/translations/examples.en.json
+   :linenos:
+
+   {
+     "en": {
+       "version": "Version %{version_number}"
+     }
+   }
+
+Use the ``manager`` from the previous example and pass the placeholder name as a key in ``text_kwargs``.
+
+.. code-block:: python
+   :linenos:
+
+   from pygame_gui.elements import UILabel
+
+   label = UILabel(
+       relative_rect=(10, 10),
+       text="examples.version",
+       text_kwargs={"version_number": "0.1"},
+       manager=manager,
+   )
+
+The label shows ``Version 0.1``. To update it, pass the same translation key and a new value to ``set_text()``.
+
+.. code-block:: python
+   :linenos:
+
+   label.set_text("examples.version", text_kwargs={"version_number": "0.2"})
+
 Providing custom fonts per locale
 ---------------------------------
 
