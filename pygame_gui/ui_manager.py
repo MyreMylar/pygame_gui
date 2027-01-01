@@ -148,6 +148,9 @@ class UIManager(IUIManagerInterface):
     :param resource_loader: Optional custom resource loader. If None, uses default BlockingThreadedResourceLoader.
     :param starting_language: The initial language code for UI text (default: "en").
     :param translation_directory_paths: Optional list of paths to translation files.
+    :param file_format: Format of the translation files, passed to python-i18n
+        (default: "json"). Set this to e.g. "yaml" to load YAML translation
+        files from ``translation_directory_paths`` instead of JSON ones.
     """
 
     def __init__(
@@ -160,6 +163,7 @@ class UIManager(IUIManagerInterface):
         resource_loader: Optional[IResourceLoader] = None,
         starting_language: str = "en",
         translation_directory_paths: Optional[List[str]] = None,
+        file_format: str = "json",
     ):
         super().__init__()
         if get_default_manager() is None:
@@ -170,7 +174,7 @@ class UIManager(IUIManagerInterface):
         translations_path = os.path.normpath(
             os.path.join(root_path, "pygame_gui/data/translations/")
         )
-        i18n.set("file_format", "json")
+        i18n.set("file_format", file_format)
         i18n.load_path.append(translations_path)
         if translation_directory_paths is not None:
             for path in translation_directory_paths:

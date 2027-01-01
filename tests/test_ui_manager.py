@@ -36,6 +36,34 @@ class TestUIManager:
         """
         UIManager((800, 600))
 
+    def test_creation_with_yaml_translation_file_format(
+        self, _init_pygame, _display_surface_return_none, tmp_path
+    ):
+        """
+        A non-JSON translation file_format (e.g. YAML) can be requested
+        instead of the format being hard-coded to JSON.
+        """
+        import i18n
+
+        pytest.importorskip("yaml")
+        (tmp_path / "myapp.en.yaml").write_text(
+            "en:\n  hello: Hello from YAML\n", encoding="utf-8"
+        )
+        try:
+            UIManager(
+                (800, 600),
+                translation_directory_paths=[str(tmp_path)],
+                file_format="yaml",
+            )
+            assert i18n.get("file_format") == "yaml"
+            assert i18n.t("myapp.hello") == "Hello from YAML"
+        finally:
+            # python-i18n keeps global state; restore the default for
+            # other tests.
+            i18n.set("file_format", "json")
+            if str(tmp_path) in i18n.load_path:
+                i18n.load_path.remove(str(tmp_path))
+
     def test_get_theme(
         self, _init_pygame, default_ui_manager, _display_surface_return_none
     ):
